@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fanus</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='4.6' r='2.4' fill='%23dcebe6' stroke='%235f8f85' stroke-width='1.6'/%3E%3Cpath d='M6 27V16a10 10 0 0 1 20 0v11z' fill='%23dcebe6' stroke='%235f8f85' stroke-width='2'/%3E%3Cpath d='M7 27v-5c3-2 6 1 9 0s6-2 9-1v6z' fill='%2362b6d8'/%3E%3Cpath d='M11 24c1-4 8-5 10 0z' fill='%236fae4a'/%3E%3Crect x='3' y='27' width='26' height='3.6' rx='1.6' fill='%237a5638'/%3E%3C/svg%3E">
+<script>document.documentElement.classList.toggle('dar', innerWidth <= 820 || innerHeight <= 640);</script>
+<style id="stil">
+@font-face { font-family: "Figtree"; font-weight: 500; font-style: normal; font-display: swap; src: url(data:font/woff2;base64,__FIGTREE_ORTA__) format("woff2"); }
+@font-face { font-family: "Figtree"; font-weight: 700; font-style: normal; font-display: swap; src: url(data:font/woff2;base64,__FIGTREE_KALIN__) format("woff2"); }
+@font-face { font-family: "Literata"; font-weight: 400; font-style: italic; font-display: swap; src: url(data:font/woff2;base64,__FONT_ITALIK__) format("woff2"); }
+
+:root {
+  /* Düzen: fanus bütün pencereyi kaplar; çevresinde ince bir alet çerçevesi durur: üstte dünya ve durum, solda araçlar, altta seçili aracın açıklaması ve görüş.
+     Renk fanusun içinde ve araç simgelerinde; çerçeve sessiz kalır, tek vurgu fener sarısıdır. */
+  --zemin: #dfe7e2;
+  --zemin-ust: #f4f7f4;
+  --panel: rgba(251, 252, 250, .9);
+  --panel-kati: #fbfcfa;
+  --murekkep: #14201b;
+  --soluk: #56675f;
+  --cizgi: rgba(20, 32, 27, .14);
+  --ezik: rgba(20, 32, 27, .07);
+  --vurgu: #c98614;
+  --vurgu-zemin: #fdf0d2;
+  --cam: 150, 196, 186;
+  --taban: 124, 88, 58;
+  --golge: 0 14px 34px -14px rgba(16, 32, 26, .38), 0 2px 6px -2px rgba(16, 32, 26, .16);
+  --yazi: "Figtree", system-ui, "Segoe UI", sans-serif;
+  --serif: "Literata", "Iowan Old Style", Georgia, serif;
+  --yuk: 100vh;
+  color-scheme: light;
+}
+@supports (height: 100dvh) { :root { --yuk: 100dvh; } }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --zemin: #0e1513;
+    --zemin-ust: #1b2824;
+    --panel: rgba(25, 34, 31, .9);
+    --panel-kati: #19221f;
+    --murekkep: #e7efeb;
+    --soluk: #98aaa2;
+    --cizgi: rgba(231, 239, 235, .15);
+    --ezik: rgba(231, 239, 235, .08);
+    --vurgu: #f0b24a;
+    --vurgu-zemin: #3b2d10;
+    --cam: 128, 176, 164;
+    --taban: 108, 76, 50;
+    --golge: 0 14px 34px -14px rgba(0, 0, 0, .7), 0 2px 6px -2px rgba(0, 0, 0, .5);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --zemin: #0e1513;
+  --zemin-ust: #1b2824;
+  --panel: rgba(25, 34, 31, .9);
+  --panel-kati: #19221f;
+  --murekkep: #e7efeb;
+  --soluk: #98aaa2;
+  --cizgi: rgba(231, 239, 235, .15);
+  --ezik: rgba(231, 239, 235, .08);
+  --vurgu: #f0b24a;
+  --vurgu-zemin: #3b2d10;
+  --cam: 128, 176, 164;
+  --taban: 108, 76, 50;
+  --golge: 0 14px 34px -14px rgba(0, 0, 0, .7), 0 2px 6px -2px rgba(0, 0, 0, .5);
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  overflow: hidden;
+  background: radial-gradient(120% 86% at 50% 36%, var(--zemin-ust), var(--zemin) 64%);
+  color: var(--murekkep);
+  font: 500 13.5px/1.4 var(--yazi);
+  font-variant-numeric: lining-nums tabular-nums;
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  -webkit-user-select: none;
+}
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--vurgu); outline-offset: 2px; }
+.gorunmez { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.uyg { position: fixed; inset: 0; }
+#dunya { position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; cursor: crosshair; outline: 0; }
+#dunya:focus-visible { outline: 2px solid color-mix(in srgb, var(--vurgu) 60%, transparent); outline-offset: -3px; }
+.uyku-perde { position: absolute; inset: 0; z-index: 1; background: #070a16; opacity: 0; pointer-events: none; transition: opacity .9s ease; }
+.uyku-perde.acik { opacity: .6; }
+.uyku-perde.gecis { animation: eveGecis .7s ease; }
+@keyframes eveGecis { 0% { opacity: 0; } 35% { opacity: .85; } 100% { opacity: 0; } }
+.harita { position: absolute; right: 16px; top: 64px; width: 152px; height: 152px; z-index: 2; border-radius: 50%; pointer-events: none; box-shadow: var(--golge); }
+.dar .harita { width: 112px; height: 112px; right: 10px; top: 54px; }
+.canta-acik .harita { display: none; }
+@media (prefers-reduced-motion: reduce) { .uyku-perde { transition: none; } }
+.yok { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 24px; text-align: center; color: var(--soluk); text-wrap: balance; }
+
+/* Ortak yüzey: yarı saydam, ince çizgili */
+.yuzey { background: var(--panel); border: 1px solid var(--cizgi); box-shadow: var(--golge); backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2); }
+
+/* Üst şerit */
+.ust { position: absolute; left: 0; right: 0; top: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; pointer-events: none; }
+.ust > * { pointer-events: auto; }
+.marka { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.marka .ad { font: italic 400 28px/1 var(--serif); letter-spacing: -.01em; }
+.durum { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.cip {
+  display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 12px; border-radius: 12px;
+  background: var(--panel); border: 1px solid var(--cizgi); white-space: nowrap;
+  backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2);
+}
+button.cip:hover { background: var(--panel-kati); border-color: color-mix(in srgb, var(--murekkep) 28%, transparent); }
+.cip svg { flex: none; width: 17px; height: 17px; }
+.cip b { font-weight: 700; }
+.cip.dunyaBtn { max-width: 220px; }
+.cip.dunyaBtn span { overflow: hidden; text-overflow: ellipsis; }
+.cip.dunyaBtn .ok { width: 12px; height: 12px; color: var(--soluk); }
+.cip.kare { width: 36px; padding: 0; justify-content: center; }
+/* Oyna: oyuncunun kendi karakterine geçer. Üst çubuğun tek dolu düğmesi; yönetirken görünmez. */
+.cip.oyna { background: var(--murekkep); color: var(--panel-kati); border-color: transparent; font-weight: 600; backdrop-filter: none; -webkit-backdrop-filter: none; }
+button.cip.oyna:hover { background: color-mix(in srgb, var(--murekkep) 86%, var(--vurgu)); border-color: transparent; }
+.yonet .cip.oyna { display: none; }
+.sayac { gap: 12px; padding: 0 12px; color: var(--murekkep); }
+.sayac span { display: inline-flex; align-items: center; gap: 4px; }
+.sayac svg { width: 20px; height: 20px; }
+@media (max-width: 1240px) { .sayac .ikincil { display: none; } }
+.sayac .bos { color: var(--soluk); }
+
+/* Araç rıhtımı */
+.rihtim { position: absolute; left: 16px; top: calc(50% + 12px); transform: translateY(-50%); width: 150px; padding: 3px 9px 9px; border-radius: 18px; }
+.grup-ad { margin: 7px 3px 3px; font-size: 11.5px; color: var(--soluk); }
+.grup { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; }
+.arac { position: relative; width: 100%; aspect-ratio: 1; display: grid; place-items: center; padding: 0; border: 0; border-radius: 11px; background: none; }
+.arac svg { width: 31px; height: 31px; overflow: visible; transition: transform .12s; }
+.arac:hover { background: var(--ezik); }
+.arac:hover svg { transform: translateY(-1px) scale(1.06); }
+.arac[aria-pressed="true"] { background: var(--vurgu-zemin); box-shadow: inset 0 0 0 2px var(--vurgu); }
+.arac kbd { position: absolute; right: 4px; bottom: 2px; padding: 0; border: 0; font: 500 9.5px/1 var(--yazi); color: var(--soluk); }
+
+/* Çekmece: seçili aracın çeşitleri (malzeme, yapı, eşya) */
+.cekmece { position: absolute; left: 174px; top: calc(50% + 12px); transform: translateY(-50%); width: 176px; max-height: min(520px, calc(100% - 150px)); overflow: auto; padding: 8px 9px 9px; border-radius: 18px; scrollbar-width: thin; }
+.cekmece h3 { margin: 1px 3px 6px; font: 500 11.5px/1.2 var(--yazi); color: var(--soluk); }
+.cekmece .izgara { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; }
+.cesit-grup { grid-column: 1 / -1; margin: 7px 3px 1px; font: 500 11px/1.2 var(--yazi); color: var(--soluk); }
+.cesit-grup:first-child { margin-top: 0; }
+.cesit { position: relative; width: 100%; aspect-ratio: 1; display: grid; place-items: center; padding: 0; border: 0; border-radius: 10px; background: none; }
+.cesit svg { width: 30px; height: 30px; overflow: visible; }
+.cesit:hover { background: var(--ezik); }
+.cesit[aria-pressed="true"] { background: var(--vurgu-zemin); box-shadow: inset 0 0 0 2px var(--vurgu); }
+
+/* Alt şerit: seçili araç, fırça, görüş */
+.alt { position: absolute; left: calc(50% + 83px); bottom: 14px; transform: translateX(-50%); display: flex; align-items: center; gap: 6px 14px; max-width: calc(100% - 198px); padding: 7px 8px 7px 14px; border-radius: 16px; }
+.baglam { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+.baglam b { font-weight: 700; white-space: nowrap; }
+.baglam span { color: var(--soluk); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 46ch; }
+.parca { display: flex; gap: 6px; }
+.parca .dugme { height: 30px; padding: 0 10px; border-radius: 9px; }
+.firca { display: flex; align-items: center; gap: 8px; color: var(--soluk); white-space: nowrap; }
+.firca input { width: 92px; margin: 0; accent-color: var(--vurgu); }
+.firca output { min-width: 1ch; color: var(--murekkep); font-weight: 700; }
+.firca input:disabled { opacity: .35; }
+.gorus { display: flex; gap: 2px; padding-left: 10px; border-left: 1px solid var(--cizgi); }
+.ik { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 9px; background: none; }
+.ik:hover { background: var(--ezik); }
+.ik svg { width: 17px; height: 17px; }
+.ik[aria-pressed="true"] { background: var(--vurgu-zemin); box-shadow: inset 0 0 0 1.5px var(--vurgu); }
+.ik:disabled { opacity: .32; cursor: default; }
+.ik:disabled:hover { background: none; }
+.parca .dugme[aria-pressed="true"] { background: var(--vurgu-zemin); border-color: var(--vurgu); box-shadow: inset 0 0 0 1px var(--vurgu); }
+.parca .dugme.tehlikeli[aria-pressed="true"] { background: color-mix(in srgb, #d6492f 16%, transparent); border-color: #d6492f; box-shadow: inset 0 0 0 1px #d6492f; }
+
+/* Açılır paneller */
+.panel { position: absolute; z-index: 5; top: 60px; right: 16px; width: 380px; max-width: calc(100% - 32px); max-height: calc(100% - 132px); overflow: auto; padding: 16px 18px 18px; border-radius: 18px; background: var(--panel-kati); border: 1px solid var(--cizgi); box-shadow: var(--golge); user-select: text; -webkit-user-select: text; }
+.panel-bas { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: -2px -6px 10px 0; }
+.panel h2 { margin: 0; font: italic 400 23px/1.1 var(--serif); }
+.panel p { margin: 0; }
+.panel .not { color: var(--soluk); font-size: 12.5px; line-height: 1.45; }
+.dugme { height: 34px; padding: 0 13px; border-radius: 10px; border: 1px solid var(--cizgi); background: none; white-space: nowrap; }
+.dugme:hover { background: var(--ezik); }
+.dugme.ana { background: var(--murekkep); color: var(--panel-kati); border-color: transparent; }
+.dugme.ana:hover { background: color-mix(in srgb, var(--murekkep) 86%, var(--vurgu)); }
+.dugme.tehlike { color: #b3261e; }
+:root[data-theme="dark"] .dugme.tehlike { color: #ff9a8f; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .dugme.tehlike { color: #ff9a8f; } }
+.sira { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Dünyalar */
+.dunya-liste { display: grid; gap: 6px; margin: 0 -8px 14px; padding: 0; list-style: none; }
+.dunya-satir { display: grid; grid-template-columns: 56px 1fr auto; align-items: center; gap: 12px; width: 100%; padding: 6px 8px; border: 0; border-radius: 12px; background: none; text-align: left; }
+.dunya-satir:hover { background: var(--ezik); }
+.dunya-satir[aria-current="true"] { background: var(--vurgu-zemin); box-shadow: inset 0 0 0 1.5px var(--vurgu); }
+.dunya-satir img, .dunya-satir .resimsiz { width: 56px; height: 56px; border-radius: 10px; background: radial-gradient(circle at 50% 40%, var(--zemin-ust), var(--zemin)); object-fit: cover; }
+.dunya-satir .adi { display: block; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dunya-satir .alt-yazi { display: block; color: var(--soluk); font-size: 12.5px; }
+.dunya-satir .im { color: var(--soluk); font-size: 12px; }
+.ad-kutu { display: flex; gap: 8px; margin-bottom: 14px; }
+.ad-kutu input { flex: 1; min-width: 0; height: 34px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--cizgi); background: none; user-select: text; -webkit-user-select: text; }
+
+/* Zaman */
+.saat-buyuk { font: 700 34px/1 var(--yazi); letter-spacing: -.02em; }
+.zaman-ust { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.zaman-ust span { color: var(--soluk); }
+#saatKaydir { width: 100%; margin: 0 0 12px; accent-color: var(--vurgu); }
+.mevsim-cip { padding-left: 8px; border-left: 1px solid var(--cizgi); color: var(--soluk); }
+.dar .mevsim-cip { display: none; }
+.mevsim-grup { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--cizgi); }
+.mevsim-buyuk { font: italic 400 26px/1 var(--serif); color: var(--murekkep); }
+.zaman-ust .mevsim-buyuk { color: var(--murekkep); }
+.secenek.mevsim-sec { display: flex; margin-bottom: 4px; }
+.secenek.mevsim-sec button { flex: 1; padding: 0 6px; }
+
+/* Keşifler */
+.ilerleme { height: 6px; margin: 4px 0 14px; border-radius: 3px; background: var(--ezik); overflow: hidden; }
+.ilerleme i { display: block; height: 100%; width: 0; border-radius: 3px; background: var(--vurgu); transition: width .4s; }
+.kesif-liste { display: grid; gap: 2px; margin: 0 -8px; padding: 0; list-style: none; }
+.kesif { display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: center; padding: 7px 8px; border-radius: 12px; }
+.kesif svg { width: 38px; height: 38px; }
+.kesif b { display: block; font-weight: 700; }
+.kesif span { display: block; color: var(--soluk); font-size: 12.5px; line-height: 1.4; }
+.kesif.bulunmadi svg { filter: grayscale(1); opacity: .28; }
+.kesif.bulunmadi span { font-style: italic; }
+.kesif.yeni { background: var(--vurgu-zemin); }
+
+/* Ayarlar */
+.ayar-grup { padding: 12px 0; border-top: 1px solid var(--cizgi); }
+.ayar-grup:first-of-type { border-top: 0; padding-top: 2px; }
+.ayar-grup h3 { margin: 0 0 8px; font: 500 11.5px/1.2 var(--yazi); color: var(--soluk); }
+.ayar-satir { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 36px; }
+.ayar-satir + .not { margin: -2px 0 6px; }
+.secenek { display: inline-flex; padding: 3px; border-radius: 11px; background: var(--ezik); }
+.secenek button { height: 28px; padding: 0 11px; border: 0; border-radius: 8px; background: none; }
+.secenek button[aria-pressed="true"] { background: var(--panel-kati); box-shadow: 0 1px 3px rgba(0, 0, 0, .18); font-weight: 700; }
+.anahtar { width: 18px; height: 18px; margin: 0; accent-color: var(--vurgu); }
+.kisayol { display: grid; grid-template-columns: auto 1fr; gap: 5px 14px; margin: 0; font-size: 12.5px; color: var(--soluk); }
+.kisayol dt { color: var(--murekkep); white-space: nowrap; }
+.kisayol dd { margin: 0; }
+kbd { font: 500 11.5px/1 var(--yazi); padding: 2px 5px; border: 1px solid var(--cizgi); border-radius: 5px; }
+.uyg-ozel, .tarayici-ozel.kapali { display: none !important; }
+.uygulama .uyg-ozel { display: revert !important; }
+.uygulama .tarayici-ozel { display: none !important; }
+.uygulama .ayar-satir.uyg-ozel { display: flex !important; }
+
+/* Balon (araç ipucu) ve bildirim */
+.balon { position: fixed; z-index: 9; max-width: 250px; padding: 9px 11px; border-radius: 12px; background: var(--panel-kati); border: 1px solid var(--cizgi); box-shadow: var(--golge); pointer-events: none; font-size: 12.5px; line-height: 1.4; }
+.balon b { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 2px; font-size: 13.5px; }
+.balon span { color: var(--soluk); }
+.tost { position: absolute; z-index: 6; left: 50%; bottom: 74px; transform: translateX(-50%); max-width: min(440px, calc(100% - 24px)); padding: 9px 15px; border-radius: 13px; background: var(--murekkep); color: var(--panel-kati); box-shadow: var(--golge); text-align: center; pointer-events: none; font-size: 13px; line-height: 1.4; }
+.tost b { display: block; color: var(--vurgu-zemin); font: italic 400 16px/1.3 var(--serif); }
+
+/* Dar pencere: araçlar ve alt şerit altta tek blok */
+.kumanda { display: contents; }
+.dar .ust { padding: 8px 10px; }
+.dar .marka .ad { font-size: 22px; }
+.dar .sayac, .dar #kesifBtn .yz, .dar #oynaBtn .yz { display: none; }
+.dar .cip { height: 32px; padding: 0 9px; border-radius: 10px; }
+.dar .cip.kare { width: 32px; padding: 0; }
+.dar .cip.dunyaBtn { max-width: 120px; }
+.dar .kumanda { position: absolute; left: 8px; right: 8px; bottom: 8px; display: flex; flex-direction: column; gap: 0; border-radius: 16px; background: var(--panel); border: 1px solid var(--cizgi); box-shadow: var(--golge); backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2); transition: opacity .18s; }
+.dar .rihtim, .dar .alt { position: static; transform: none; width: auto; max-width: none; background: none; border: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; border-radius: 0; }
+.dar .rihtim { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 6px; padding: 6px 5px 2px; }
+.dar .cekmece { position: static; transform: none; width: auto; max-height: none; padding: 5px 6px 0; background: none; border: 0; border-bottom: 1px solid var(--cizgi); box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; border-radius: 0; order: -1; }
+.dar .cekmece h3 { display: none; }
+.dar .cekmece .izgara { display: flex; gap: 1px; overflow-x: auto; padding-bottom: 5px; scrollbar-width: thin; }
+.dar .cesit-grup { flex: none; align-self: center; margin: 0 2px 0 7px; padding-left: 8px; border-left: 1px solid var(--cizgi); font-size: 10.5px; white-space: nowrap; }
+.dar .cesit-grup:first-child { margin-left: 2px; padding-left: 0; border-left: 0; }
+.dar .cesit { flex: none; width: 36px; }
+.dar .cesit svg { width: 28px; height: 28px; }
+.dar .grup-ad { display: none; }
+.dar .grup { display: flex; gap: 1px; }
+.dar .arac { width: clamp(27px, 5.6vw, 36px); border-radius: 9px; }
+.dar .arac svg { width: 80%; height: 80%; }
+.dar .arac kbd { display: none; }
+.dar .alt { justify-content: space-between; gap: 4px 8px; padding: 2px 6px 5px 12px; flex-wrap: wrap; }
+.dar .parca .dugme { height: 28px; padding: 0 8px; }
+.dar .baglam span { display: none; }
+.dar .firca label { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); }
+.dar .firca input { width: 70px; }
+.dar .ik { width: 28px; height: 28px; }
+.dar .gorus { padding-left: 6px; }
+.dar .panel { top: 48px; left: 8px; right: 8px; width: auto; max-width: none; max-height: calc(100% - 56px); padding: 14px; }
+.dar .tost { bottom: auto; top: 50px; }
+
+/* Araç şeridi bir tuşla (Tab) gizlenir: fanus bütün alanı kaplar, altta küçük bir geri getirme düğmesi kalır */
+.aracsiz .kumanda { display: none; }
+.arac-ac { position: absolute; z-index: 3; left: 50%; bottom: 10px; transform: translateX(-50%); height: 30px; padding: 0 10px 0 11px; gap: 8px; border-radius: 10px; color: var(--soluk); transition: opacity .18s; }
+.arac-ac:hover { color: var(--murekkep); }
+.yonet .arac-ac { display: none; }
+.masaustu .arac-ac { bottom: 6px; background: var(--panel-kati); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.masaustu.sessiz .arac-ac, .kilitli .arac-ac { opacity: 0; pointer-events: none; }
+
+/* Bir canlıyı yönetirken: araçlar gizlenir, üstte küçük bir çubuk kalır */
+.yonet .kumanda { display: none; }
+.yonet .marka .ad { visibility: hidden; }
+.yonet #dunya { cursor: grab; }
+.yonet #dunya:focus-visible { outline: 0; }
+/* Alttaki yığın: en altta malzeme çubuğu, açıksa üstünde çanta, onun üstünde ipucu, en üstte yönetme çubuğu */
+.yonet-alt { position: absolute; z-index: 4; left: 8px; right: 8px; bottom: 14px; display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; }
+.yonet-alt > * { box-sizing: border-box; max-width: 100%; pointer-events: auto; }
+.yonet-cubuk { display: flex; align-items: center; gap: 10px; padding: 7px 8px 7px 16px; border-radius: 16px; white-space: nowrap; transition: opacity .25s; }
+.yonet-cubuk b { font: italic 400 19px/1 var(--serif); }
+.yonet-cubuk span { color: var(--soluk); overflow: hidden; text-overflow: ellipsis; }
+.yonet-cubuk .dugme { height: 32px; }
+/* Yönetme çubuğu bir süre sonra kendiliğinden çekilir: köylüde bütünüyle (düğmeleri malzeme çubuğundadır), öbür canlılarda iki düğmeye küçülür.
+   Fare alttaki çubuğa gelince ya da Tab ile geri gelir. */
+.cubuk-sakli.elde .yonet-cubuk { opacity: 0; pointer-events: none; }
+.cubuk-sakli:not(.elde) .yonet-cubuk { gap: 6px; padding: 5px; opacity: .74; }
+.cubuk-sakli:not(.elde) .yonet-cubuk:hover, .cubuk-sakli:not(.elde) .yonet-cubuk:focus-within { opacity: 1; }
+.cubuk-sakli:not(.elde) .yonet-cubuk b, .cubuk-sakli:not(.elde) .yonet-cubuk span { display: none; }
+.canta-acik .yonet-cubuk, .canta-acik .yonet-istem { display: none; }
+/* O an ne yapılabileceğini söyleyen küçük ipucu: tuş ve iş */
+.yonet-istem { display: flex; align-items: center; gap: 7px; height: 30px; padding: 0 13px 0 7px; border-radius: 15px; font-size: 13px; white-space: nowrap; pointer-events: none; }
+.yonet-istem kbd { min-width: 11px; text-align: center; font-weight: 700; background: var(--murekkep); color: var(--panel-kati); border-color: transparent; }
+.yonet-istem i { width: 1px; height: 14px; margin: 0 3px; background: var(--cizgi); }
+.yonet-istem b { padding-left: 6px; font-weight: 600; }
+/* Köylüyle oynarken: numaralı malzeme çubuğu. Solda işi değiştiren düğme, sağda çanta, bakış ve çıkış. */
+.el-cubuk { display: flex; gap: 4px; padding: 6px; border-radius: 15px; }
+.el-goz { position: relative; flex: 0 1 auto; width: 44px; min-width: 0; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 10px; background: var(--ezik); color: var(--soluk); font: 600 20px/1 var(--yazi, inherit); }
+.el-goz svg { width: 30px; max-width: 72%; height: 30px; overflow: visible; }
+.el-goz i { position: absolute; left: 5px; top: 3px; font: 600 10px/1 system-ui, sans-serif; font-style: normal; color: var(--soluk); }
+.el-goz:hover { filter: brightness(1.08); }
+.el-goz[aria-pressed="true"], .el-canta[aria-expanded="true"] { background: var(--vurgu-zemin); box-shadow: inset 0 0 0 2px var(--vurgu); }
+.el-goz:disabled { opacity: .3; }
+.el-is { margin-right: 6px; color: var(--murekkep); }
+.el-is svg { width: 24px; max-width: 64%; height: 24px; }
+.el-canta { margin-left: 6px; color: var(--murekkep); }
+.el-canta svg, .el-kucuk svg { width: 20px; max-width: 62%; height: 20px; }
+.el-ayrac { flex: none; width: 1px; margin: 7px 3px; background: var(--cizgi); }
+.el-kucuk { width: 34px; background: none; }
+.el-kucuk:hover { filter: none; background: var(--ezik); color: var(--murekkep); }
+/* Çanta: bütün malzemeler. Çubuğun on gözüyle aynı düzende dizilir. */
+/* Çanta uzundur (malzemeler, doğa, tohumlar, eşyalar): pencerenin beşte üçünü geçmez, gerisi kaydırılır; fanus arkasında görünmeyi sürdürür. */
+.canta { display: flex; flex-direction: column; gap: 9px; padding: 11px 12px 12px; border-radius: 16px; max-height: min(calc(var(--yuk) - 150px), max(340px, calc(var(--yuk) * .62))); overflow-y: auto; overscroll-behavior: contain; animation: canta-ac .16s ease-out; }
+@keyframes canta-ac { from { opacity: 0; transform: translateY(8px); } }
+.canta-bas { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+.canta-bas b { flex: none; font: italic 400 19px/1 var(--serif); }
+.canta-bas span { min-width: 0; color: var(--soluk); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.canta-ic { display: grid; grid-template-columns: repeat(10, minmax(0, 40px)); gap: 4px; }
+.canta-grup { grid-column: 1 / -1; margin: 5px 2px 0; font: 500 11px/1.2 var(--yazi); color: var(--soluk); }
+.canta-grup:first-child { margin-top: 0; }
+.canta-oge { position: relative; aspect-ratio: 1; min-width: 0; display: grid; place-items: center; padding: 0; border: 0; border-radius: 9px; background: var(--ezik); }
+.canta-oge svg { width: 27px; max-width: 72%; height: 27px; overflow: visible; }
+.canta-oge i { position: absolute; left: 4px; top: 3px; font: 600 9.5px/1 system-ui, sans-serif; font-style: normal; color: var(--soluk); }
+.canta-oge:hover { filter: brightness(1.08); }
+.canta-oge[aria-pressed="true"] { background: var(--vurgu-zemin); box-shadow: inset 0 0 0 2px var(--vurgu); }
+/* 1.2: fırının ve pazarın paneli (malzeme çubuğunun üstünde) */
+.is-pano { width: min(460px, 100%); }
+.is-pano .canta-bas { align-items: center; }
+.is-ambar { display: flex; flex-wrap: wrap; gap: 4px 10px; flex: 1; min-width: 0; color: var(--soluk); font-size: 12.5px; }
+.is-ambar span { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+.is-ambar svg { width: 17px; height: 17px; overflow: visible; }
+.is-kapat { flex: none; margin: -4px -4px -4px auto; }
+.is-ic { display: flex; flex-direction: column; gap: 5px; }
+.is-baslik { margin: 4px 2px 0; font: 500 11px/1.2 var(--yazi); color: var(--soluk); }
+.is-satir { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 11px; background: var(--ezik); }
+.is-satir > svg { width: 28px; height: 28px; overflow: visible; }
+.is-satir b { display: block; font: 600 13px/1.25 var(--yazi); }
+.is-satir small { display: block; color: var(--soluk); font-size: 11.5px; line-height: 1.35; }
+.is-satir .dugme { height: 30px; padding: 0 11px; }
+.is-satir .dugme:disabled { opacity: .42; cursor: default; }
+.is-dugmeler { display: flex; gap: 5px; }
+.is-var { color: var(--soluk); font-size: 12px; padding: 0 6px; }
+.is-pisen { grid-template-columns: 30px minmax(0, 1fr) 96px; }
+.is-ilerle { height: 6px; border-radius: 3px; background: var(--cizgi); overflow: hidden; }
+.is-ilerle i { display: block; height: 100%; background: var(--vurgu); border-radius: 3px; transition: width .2s linear; }
+.is-ic .not { margin: 2px 2px 0; color: var(--soluk); font-size: 11.5px; line-height: 1.4; }
+.is-pano.is-pazar { width: min(720px, 100%); }
+.is-sutunlar { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 6px 12px; align-items: start; }
+.is-sutun { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.is-pazar .is-satir { padding: 5px 7px; gap: 8px; }
+.is-pazar .is-satir .dugme { height: 28px; padding: 0 9px; }
+.dar .is-sutunlar { grid-template-columns: minmax(0, 1fr); }
+.is-acik .yonet-istem, .is-acik .harita { display: none; }
+.dar .is-satir { grid-template-columns: 26px minmax(0, 1fr) auto; gap: 7px; padding: 5px 6px; }
+.dar .is-satir > svg { width: 24px; height: 24px; }
+.elde #dunya { cursor: crosshair; }
+.yonet .tost { bottom: auto; top: 58px; }      /* yönetirken bildirimler üstte çıkar: alttaki çubukların üstünü örtmez */
+.masaustu .yonet-alt { bottom: 6px; }
+.masaustu .el-cubuk, .masaustu .yonet-cubuk, .masaustu .yonet-istem, .masaustu .canta { background: var(--panel-kati); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.dar .yonet-alt { left: 6px; right: 6px; gap: 6px; }
+.dar .el-cubuk { gap: 2px; padding: 4px; }
+.dar .el-goz { width: 34px; height: 34px; }
+.dar .el-goz svg { width: 24px; height: 24px; }
+.dar .el-goz i { left: 3px; top: 2px; font-size: 9px; }
+.dar .el-is { margin-right: 2px; }
+.dar .el-canta { margin-left: 2px; }
+.dar .el-canta svg, .dar .el-kucuk svg { width: 17px; height: 17px; }
+.dar .el-kucuk { width: 26px; }
+.dar .el-ayrac { margin: 6px 1px; }
+.dar .yonet-cubuk { flex-wrap: wrap; justify-content: center; white-space: normal; text-align: center; padding: 8px 10px; }
+.dar .yonet-cubuk span { flex-basis: 100%; order: 3; font-size: 12.5px; }
+.dar .yonet-istem { height: 27px; font-size: 12.5px; }
+.dar .canta { gap: 7px; padding: 9px 10px 10px; max-height: calc(var(--yuk) - 110px); }
+.dar .canta-ic { grid-template-columns: repeat(10, minmax(0, 34px)); gap: 3px; }
+.dar .canta-oge svg { width: 23px; height: 23px; }
+
+/* Tarayıcıdaki köşe penceresi */
+.mini .marka .dunyaBtn, .mini #kapat { display: none; }
+
+/* Masaüstü modu (uygulama): saydam pencere; denetimler imleç fanustan uzaklaşınca gizlenir */
+.masaustu, .masaustu body { background: transparent; }
+.masaustu #dunya:focus-visible { outline: 0; }      /* saydam pencerenin çevresinde dikdörtgen bir çerçeve belirmesin */
+.masaustu .marka { display: none; }
+.masaustu .ust { justify-content: flex-end; padding: 6px; transition: opacity .18s; }
+.masaustu .durum { gap: 4px; padding: 3px; border-radius: 13px; background: var(--panel-kati); border: 1px solid var(--cizgi); box-shadow: var(--golge); }
+.masaustu .durum .cip { height: 28px; padding: 0 7px; border: 0; background: none; backdrop-filter: none; -webkit-backdrop-filter: none; border-radius: 9px; }
+.masaustu .durum .cip.kare { width: 28px; padding: 0; }
+.masaustu .durum button.cip:hover { background: var(--ezik); }
+.masaustu .durum .cip.oyna, .masaustu .durum button.cip.oyna:hover { background: var(--murekkep); }
+.masaustu .kumanda { left: 6px; right: 6px; bottom: 6px; background: var(--panel-kati); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.masaustu .panel { top: 44px; left: 6px; right: 6px; max-height: calc(100% - 50px); }
+/* Masaüstünde fare hep var: yakınlaştırma tekerle yapılır, düğmeleri şeritte yer tutmasın */
+.masaustu #yakinBtn, .masaustu #uzakBtn { display: none; }
+.masaustu .ik { width: 26px; }
+.masaustu .firca input { width: 60px; }
+.masaustu.sessiz .kumanda, .masaustu.sessiz .ust, .kilitli .kumanda, .kilitli .ust { opacity: 0; pointer-events: none; }
+.masaustu.sessiz .ust > *, .kilitli .ust > * { pointer-events: none; }
+.tutamak { position: fixed; z-index: 7; right: 2px; bottom: 2px; width: 16px; height: 16px; border-radius: 0 0 12px 0; cursor: nwse-resize; touch-action: none; background: linear-gradient(135deg, transparent 52%, var(--soluk) 52% 60%, transparent 60% 72%, var(--soluk) 72% 80%, transparent 80%); transition: opacity .18s; }
+.masaustu.sessiz .tutamak, .kilitli .tutamak { opacity: 0; pointer-events: none; }
+
+/* Fanus köşe penceresindeyken sekmede kalan not */
+.yertutucu { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; }
+.yertutucu p { margin: 0; color: var(--soluk); }
+.yertutucu .yt-ad { font: italic 400 44px/1 var(--serif); color: var(--murekkep); }
+
+/* Esc: sayfa boşalır */
+.gizli body { background: var(--zemin); }
+.gizli body > * { display: none !important; }
+.gizli body > .don { display: block !important; }
+.don { position: fixed; right: 14px; bottom: 14px; width: 12px; height: 12px; padding: 0; border: 0; border-radius: 50%; background: var(--murekkep); opacity: .14; }
+.don:hover, .don:focus-visible { opacity: .5; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="uyg" id="uyg">
+  <canvas id="dunya" tabindex="0" role="application" aria-label="Fanusun içi, üç boyutlu. Ok tuşlarıyla imleci gezdir, boşluk tuşuyla seçili aracı uygula, Q ve E ile çevir. Bir canlıyı yönetirken W, A, S, D ile yürü, X ile çık."></canvas>
+  <div class="uyku-perde" id="uykuPerde" aria-hidden="true"></div>
+  <canvas class="harita" id="harita" width="176" height="176" role="img" aria-label="Harita: fanusun yukarıdan görünüşü, baktığın yön yukarıda. M gizler." hidden></canvas>
+  <p class="yok" id="yok" hidden>Üç boyutlu çizim başlatılamadı. Ekran kartı sürücüsünü ve donanım hızlandırmayı kontrol edip yeniden aç.</p>
+
+  <header class="ust" id="ust">
+    <div class="marka">
+      <span class="ad">Fanus</span>
+      <button class="cip dunyaBtn" type="button" id="dunyaBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="dunyalar" title="Dünyalar"><span id="dunyaAd">Dünya 1</span><svg class="ok" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button>
+    </div>
+    <div class="durum">
+      <button class="cip oyna" type="button" id="oynaBtn" title="Oyna: kendi karakterinle gez, evini kur (J)"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="5" r="2.5"/><path d="M4 15.6c.5-3.4 2.4-5.2 5-5.2s4.5 1.8 5 5.2"/></svg><span class="yz">Oyna</span></button>
+      <div class="cip sayac" id="sayac" role="status" aria-label="Fanustakiler"></div>
+      <button class="cip" type="button" id="zamanBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="zaman" title="Saat ve mevsim"><svg id="zamanSimge" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"></svg><span id="saat">09.00</span><span class="mevsim-cip" id="mevsimCip">İlkbahar</span></button>
+      <button class="cip" type="button" id="kesifBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="kesifler" title="Keşifler"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2.5h8.5a1.5 1.5 0 0 1 1.5 1.5v11.5H5.5A1.5 1.5 0 0 1 4 14z"/><path d="M4 14a1.5 1.5 0 0 1 1.5-1.5H14M7 6h4M7 8.8h2.5"/></svg><span class="yz">Keşifler</span><b id="kesifSay">0/32</b></button>
+      <button class="cip kare" type="button" id="sesBtn" aria-pressed="false" aria-label="Ses" title="Ses"><svg id="sesSimge" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg></button>
+      <button class="cip kare" type="button" id="ayarBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="ayar" aria-label="Ayarlar" title="Ayarlar"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2.5 5h6M12.5 5h3M2.5 13h3M9.5 13h6"/><circle cx="10.5" cy="5" r="2"/><circle cx="7.5" cy="13" r="2"/></svg></button>
+      <button class="cip kare" type="button" id="kapat" aria-label="Hemen gizle (Esc)" title="Hemen gizle (Esc)"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9s2.6-4.6 7-4.6c1.2 0 2.2.3 3.1.8M16 9s-2.6 4.6-7 4.6c-1.2 0-2.2-.3-3.1-.8M3 15 15 3"/></svg></button>
+    </div>
+  </header>
+
+  <div class="kumanda" id="kumanda">
+    <nav class="rihtim yuzey" id="pano" aria-label="Araçlar"></nav>
+    <div class="cekmece yuzey" id="cekmece" role="group" aria-labelledby="cekmeceB" hidden><h3 id="cekmeceB"></h3><div class="izgara" id="cekmeceIc"></div></div>
+    <div class="alt yuzey" id="alt">
+      <div class="baglam"><b id="secili">Kum</b><span id="ipucu"></span></div>
+      <div class="parca" id="parca" hidden>
+        <button class="dugme" type="button" id="parcaDon" title="Çevir (R)">Çevir</button>
+        <button class="dugme" type="button" id="blokAlan" hidden aria-pressed="false" title="Sürükleyince düz sıra yerine dikdörtgen doldur: döşeme, duvar yüzü (A; Ctrl basılıyken tersi)">Alan</button>
+        <button class="dugme" type="button" id="blokSok" hidden aria-pressed="false" title="Sök modu: tıkladığın ya da üstünden sürüklediğin küpler kalkar (X). Sağ tık her zaman söker.">Sök</button>
+        <button class="dugme" type="button" id="blokSec" hidden aria-pressed="false" title="Dünyadaki bir küpe dokun, malzemesi seçilsin (Alt + tık)">Seç</button>
+        <button class="dugme" type="button" id="elGeri" hidden title="Aldığın yere geri koy">Geri koy</button>
+        <button class="dugme tehlike" type="button" id="elSil" hidden title="Elindekini sil (Delete)">Sil</button>
+      </div>
+      <div class="firca"><label for="boy" id="boyAd">Fırça</label><input type="range" id="boy" min="1" max="6" step="1" value="3" title="Fırça boyu (Shift + teker)"><output id="boyY" for="boy">3</output></div>
+      <div class="gorus" role="group" aria-label="Geçmiş">
+        <button class="ik" type="button" id="gecmisGeri" disabled aria-label="Geri al (Ctrl+Z)" title="Geri al (Ctrl+Z)"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.4 3.6 3 7l3.4 3.4"/><path d="M3.4 7h7.2a4.1 4.1 0 0 1 0 8.2H7"/></svg></button>
+        <button class="ik" type="button" id="gecmisIleri" disabled aria-label="Yinele (Ctrl+Y)" title="Yinele (Ctrl+Y)"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.6 3.6 15 7l-3.4 3.4"/><path d="M14.6 7H7.4a4.1 4.1 0 0 0 0 8.2H11"/></svg></button>
+      </div>
+      <div class="gorus" role="group" aria-label="Görüş">
+        <button class="ik" type="button" id="solaCevir" aria-label="Sola çevir (Q)" title="Sola çevir (Q)"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.4 9a5.6 5.6 0 1 0 1.8-4.1"/><path d="M3 2.6v3.6h3.6"/></svg></button>
+        <button class="ik" type="button" id="sagaCevir" aria-label="Sağa çevir (E)" title="Sağa çevir (E)"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.6 9a5.6 5.6 0 1 1-1.8-4.1"/><path d="M15 2.6v3.6h-3.6"/></svg></button>
+        <button class="ik" type="button" id="yakinBtn" aria-label="Yakınlaş" title="Yakınlaş (teker)"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="5"/><path d="m12 12 3.5 3.5M6 8h4M8 6v4"/></svg></button>
+        <button class="ik" type="button" id="uzakBtn" aria-label="Uzaklaş" title="Uzaklaş (teker)"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="5"/><path d="m12 12 3.5 3.5M6 8h4"/></svg></button>
+        <button class="ik" type="button" id="gorusSifir" aria-label="Görüşü sıfırla (Home)" title="Görüşü sıfırla (Home)"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="4.6"/><path d="M9 1.8v2.6M9 13.6v2.6M1.8 9h2.6M13.6 9h2.6"/></svg></button>
+        <button class="ik" type="button" id="catiBtn" aria-pressed="false" aria-label="Çatıları gizle (C)" title="Çatıları gizle: evlerin içini gör (C)"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6.2 9 2l6.5 4.2"/><path d="M4 10v5.5h10V10M7.5 15.5v-3.2h3v3.2"/></svg></button>
+        <button class="ik" type="button" id="aracGizle" aria-label="Araçları gizle (Tab)" title="Araçları gizle (Tab)"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 15.2h12M5.2 6.2 9 10l3.8-3.8M9 2.6V10"/></svg></button>
+      </div>
+    </div>
+  </div>
+  <button class="cip arac-ac" type="button" id="aracAc" hidden title="Araçları göster (Tab)"><span>Araçlar</span><kbd aria-hidden="true">Tab</kbd></button>
+
+  <div class="yonet-alt" id="yonetAlt">
+    <div class="yonet-cubuk yuzey" id="yonetCubuk" hidden>
+      <b id="yonetAd">Köylü</b><span id="yonetIpucu"></span>
+      <button class="dugme" type="button" id="yonetBakis">Gözünden bak (V)</button>
+      <button class="dugme ana" type="button" id="yonetCik">Çık (X)</button>
+    </div>
+    <div class="yonet-istem yuzey" id="yonetIstem" hidden></div>
+    <div class="canta yuzey is-pano" id="isPano" role="dialog" aria-labelledby="isPanoB" hidden>
+      <div class="canta-bas"><b id="isPanoB">Fırın</b><span class="is-ambar" id="isPanoAlt"></span><button class="ik is-kapat" type="button" id="isKapat" aria-label="Kapat (E)" title="Kapat (E)"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m4.5 4.5 9 9M13.5 4.5l-9 9"/></svg></button></div>
+      <div class="is-ic" id="isPanoIc"></div>
+    </div>
+    <div class="canta yuzey" id="elCanta" role="group" aria-label="Çanta: bütün malzemeler" hidden>
+      <div class="canta-bas"><b>Çanta</b><span id="elCantaAd"></span></div>
+      <div class="canta-ic" id="elCantaIc"></div>
+    </div>
+    <div class="el-cubuk yuzey" id="elCubuk" role="toolbar" aria-label="Malzemeler" hidden></div>
+  </div>
+
+  <section class="panel" id="dunyalar" role="dialog" aria-labelledby="dunyalarB" hidden>
+    <div class="panel-bas"><h2 id="dunyalarB">Dünyalar</h2><button class="ik panel-kapat" type="button" aria-label="Kapat"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m4.5 4.5 9 9M13.5 4.5l-9 9"/></svg></button></div>
+    <ul class="dunya-liste" id="dunyaListe"></ul>
+    <div class="ad-kutu"><label class="gorunmez" for="dunyaAdGir">Açık dünyanın adı</label><input type="text" id="dunyaAdGir" maxlength="28" autocomplete="off" spellcheck="false"><button class="dugme" type="button" id="dunyaAdKaydet">Adını değiştir</button></div>
+    <div class="sira">
+      <button class="dugme ana" type="button" id="dunyaAda">Yeni ada</button>
+      <button class="dugme" type="button" id="dunyaBos">Boş fanus</button>
+      <button class="dugme tehlike" type="button" id="dunyaSil">Bu dünyayı sil</button>
+    </div>
+  </section>
+
+  <section class="panel" id="zaman" role="dialog" aria-labelledby="zamanB" hidden>
+    <div class="panel-bas"><h2 id="zamanB">Saat ve mevsim</h2><button class="ik panel-kapat" type="button" aria-label="Kapat"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m4.5 4.5 9 9M13.5 4.5l-9 9"/></svg></button></div>
+    <div class="zaman-ust"><span class="saat-buyuk" id="saatBuyuk">09.00</span><span id="saatAd">Sabah</span></div>
+    <label class="gorunmez" for="saatKaydir">Saat</label>
+    <input type="range" id="saatKaydir" min="0" max="24" step="0.25" value="9">
+    <div class="sira" style="margin-bottom:12px">
+      <button class="dugme" type="button" data-saat="6.2">Şafak</button>
+      <button class="dugme" type="button" data-saat="13">Öğle</button>
+      <button class="dugme" type="button" data-saat="19.7">Gün batımı</button>
+      <button class="dugme" type="button" data-saat="23.5">Gece</button>
+    </div>
+    <div class="ayar-satir"><label for="zamanAkar">Zaman aksın</label><input class="anahtar" type="checkbox" id="zamanAkar" checked></div>
+    <p class="not">Açıkken bir gün on dakika sürer. Kapatırsan saat seçtiğin yerde kalır.</p>
+    <div class="mevsim-grup">
+      <div class="zaman-ust"><span class="mevsim-buyuk" id="mevsimBuyuk">İlkbahar</span><span id="mevsimKalan"></span></div>
+      <div class="secenek mevsim-sec" role="group" aria-label="Mevsim seç">
+        <button type="button" data-mevsim="0" aria-pressed="true">İlkbahar</button><button type="button" data-mevsim="1" aria-pressed="false">Yaz</button><button type="button" data-mevsim="2" aria-pressed="false">Sonbahar</button><button type="button" data-mevsim="3" aria-pressed="false">Kış</button>
+      </div>
+      <div class="ayar-satir"><label for="mevsimAkar">Mevsimler dönsün</label><input class="anahtar" type="checkbox" id="mevsimAkar" checked></div>
+      <p class="not">Her mevsim iki gün sürer. Baharda kiraz çiçek açar, yazın ekin en hızlı büyür, sonbaharda yapraklar sararıp dökülür, kışın kar yağar ve ekin durur.</p>
+    </div>
+  </section>
+
+  <section class="panel" id="kesifler" role="dialog" aria-labelledby="kesiflerB" hidden>
+    <div class="panel-bas"><h2 id="kesiflerB">Keşifler defteri</h2><button class="ik panel-kapat" type="button" aria-label="Kapat"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m4.5 4.5 9 9M13.5 4.5l-9 9"/></svg></button></div>
+    <p class="not" id="kesifOzet">Fanusta bir şey ilk kez olduğunda buraya yazılır.</p>
+    <div class="ilerleme" aria-hidden="true"><i id="kesifCubuk"></i></div>
+    <ul class="kesif-liste" id="kesifListe"></ul>
+  </section>
+
+  <section class="panel" id="ayar" role="dialog" aria-labelledby="ayarB" hidden>
+    <div class="panel-bas"><h2 id="ayarB">Ayarlar</h2><button class="ik panel-kapat" type="button" aria-label="Kapat"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m4.5 4.5 9 9M13.5 4.5l-9 9"/></svg></button></div>
+    <div class="ayar-grup">
+      <h3>Görüntü</h3>
+      <div class="ayar-satir"><span id="kaliteE">Kalite</span><div class="secenek" id="kaliteSec" role="group" aria-labelledby="kaliteE"><button type="button" data-v="0">Düşük</button><button type="button" data-v="1">Orta</button><button type="button" data-v="2">Yüksek</button></div></div>
+      <p class="not" id="kaliteNot">Yüksek: gölge, yumuşak kenar, ışıltı ve odak bulanıklığı.</p>
+      <div class="ayar-satir"><label for="odakAcik">Odak bulanıklığı (maket havası)</label><input class="anahtar" type="checkbox" id="odakAcik" checked></div>
+      <div class="ayar-satir"><span id="hizE">Kare hızı</span><div class="secenek" id="hizSec" role="group" aria-labelledby="hizE"><button type="button" data-v="15">15</button><button type="button" data-v="30">30</button><button type="button" data-v="60">60</button></div></div>
+      <p class="not">Düşük kare hızı işlemciyi ve ekran kartını daha az yorar. Fanusla ilgilenmediğinde hız kendiliğinden düşer.</p>
+    </div>
+    <div class="ayar-grup">
+      <h3>Ses</h3>
+      <div class="ayar-satir"><label for="sesAcik">Sesler (dalga, yağmur, ateş, canlılar)</label><input class="anahtar" type="checkbox" id="sesAcik"></div>
+      <div class="ayar-satir"><label for="sesDuzey">Ses düzeyi</label><input type="range" id="sesDuzey" min="0" max="1" step="0.05" value="0.6" style="width:140px;margin:0;accent-color:var(--vurgu)"></div>
+      <div class="ayar-satir"><label for="muzikAcik">Müzik (ağır, seyrek bir ezgi)</label><input class="anahtar" type="checkbox" id="muzikAcik"></div>
+      <p class="not">Ses açılışta kapalıdır; Esc ile gizleyince anında susar.</p>
+    </div>
+    <div class="ayar-grup">
+      <h3>Dünya</h3>
+      <div class="ayar-satir"><label for="havaAcik">Hava olayları (bulut, kendiliğinden yağmur)</label><input class="anahtar" type="checkbox" id="havaAcik" checked></div>
+      <div class="ayar-satir"><label for="kendiDon">Fanus kendi kendine dönsün</label><input class="anahtar" type="checkbox" id="kendiDon"></div>
+      <div class="ayar-satir"><label for="catiGizli">Çatıları gizle (evlerin içi görünsün)</label><input class="anahtar" type="checkbox" id="catiGizli"></div>
+    </div>
+    <div class="ayar-grup uyg-ozel">
+      <h3>Masaüstü</h3>
+      <div class="ayar-satir uyg-ozel"><label for="ustte">Öbür pencerelerin üstünde kalsın</label><input class="anahtar" type="checkbox" id="ustte"></div>
+      <div class="sira" style="margin-top:6px">
+        <button class="dugme" type="button" id="kilitBtn" title="Tıklamalar fanusun içinden arkadaki programa geçer">Kilitle (Ctrl+Alt+K)</button>
+        <button class="dugme" type="button" id="modBtn">Normal pencereye geç</button>
+      </div>
+      <p class="not" style="margin-top:8px">Ahşap tabandan tutup sürükleyerek taşı, sağ alt köşeden boyutlandır. Ctrl+Alt+F her yerden gizler ve geri getirir; Ctrl+Alt+A araç şeridini gizler (Fanus'a tıklamış olman gerekmez).</p>
+    </div>
+    <div class="ayar-grup tarayici-ozel" id="koseGrup">
+      <h3>Pencere</h3>
+      <div class="sira"><button class="dugme" type="button" id="kose">Küçük pencerede aç (hep üstte)</button></div>
+    </div>
+    <div class="ayar-grup">
+      <h3>Kısayollar</h3>
+      <dl class="kisayol">
+        <dt>Sol tuş</dt><dd>Seçili aracı uygula</dd>
+        <dt>Sağ tuşla sürükle</dt><dd>Çevir ve eğ</dd>
+        <dt>Teker</dt><dd>Yakınlaş (imlecin gösterdiği yere), uzaklaşınca fanus ortaya döner; Shift ile fırça boyu</dd>
+        <dt>Orta tuşla sürükle</dt><dd>Kaydır</dd>
+        <dt><kbd>1</kbd>–<kbd>0</kbd> ve harfler</dt><dd>Araç seç (harf her aracın köşesinde yazar)</dd>
+        <dt><kbd>Q</kbd> <kbd>E</kbd> <kbd>Home</kbd></dt><dd>Çevir, görüşü sıfırla</dd>
+        <dt><kbd>R</kbd></dt><dd>Yapıyı ya da eşyayı çevir</dd>
+        <dt><kbd>C</kbd></dt><dd>Çatıları gizle, göster</dd>
+        <dt><kbd>Tab</kbd></dt><dd>Alttaki araç ve malzeme şeridini gizle, geri getir</dd>
+        <dt>Blok aracı</dt><dd>Tıkla: bir küp. Sürükle: düz sıra. Sağ tık: sök. <kbd>A</kbd> alan doldur, <kbd>X</kbd> sök modu, <kbd>Alt</kbd> + tık malzeme seç</dd>
+        <dt><kbd>Ctrl</kbd> + <kbd>Z</kbd> / <kbd>Y</kbd></dt><dd>Geri al / yinele (küp, eşya, yapı)</dd>
+        <dt><kbd>Delete</kbd></dt><dd>El aracında tutulanı sil</dd>
+        <dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> <kbd>V</kbd> <kbd>X</kbd></dt><dd>Yönetirken: yürü, bakışı değiştir, çık. Alttaki çubuk bir süre sonra kendiliğinden çekilir; <kbd>Tab</kbd> ile ya da fareyi alta getirince geri gelir</dd>
+        <dt><kbd>J</kbd> Oyna</dt><dd>Kendi karakterine geç (üstteki Oyna düğmesi de aynısını yapar). Köylülerden ayrıdır: yalnızca sen yönetirsin, köyün evlerine ve ailelerine karışmaz. Çıkınca bıraktığın yerde bekler; oturuyorsa oturduğu, yatıyorsa yattığı yerde kalır</dd>
+        <dt>Oynarken</dt><dd>Tık: gösterdiğin küpü kır (suyu, lavı, ateşi sil; eşyayı kaldır). Sağ tık: seçili gözdekinden bir tane koy; kapıyı aç, kapat. <kbd>1</kbd>–<kbd>0</kbd> göz seç, <kbd>R</kbd> çanta: bütün malzemeler, yarım küpler, merdiven, kapılar, çit kapısı, su, kum, toprak, kar, lav, tohum, fidan, ekin tohumları, eşyalar ve Alan kopyala aracı; dokunduğun seçili göze konur. Alan kopyala: bir duvarın ya da evin iki karşı köşesine tıkla, kopyalanır; sonra sağ tıkla başka yere yapıştır (<kbd>T</kbd> çevirir, <kbd>Ctrl</kbd>+<kbd>Z</kbd> geri alır). Orta tık ya da <kbd>C</kbd>: gösterdiğin eşyayı yerinden kaldırıp eline alır; tıkladığın yere konur (<kbd>T</kbd> çevirir, yine <kbd>C</kbd> yerine koyar, <kbd>Ctrl</kbd>+<kbd>Z</kbd> eski yerine götürür). Küpte ise aynısını seçili göze alır; <kbd>Shift</kbd>+<kbd>C</kbd> eşyanın da aynısını alır (kopyalar). <kbd>T</kbd>: elinde merdiven, çatı küpü, kapı ya da eşya varken konacağı yerde yarı saydam görünür; T onu koymadan çevirir. Elinde başka bir şey varken (ya da <kbd>Shift</kbd>+<kbd>T</kbd> ile) baktığın merdiveni, kapıyı, eşyayı çevirir. <kbd>Q</kbd> sol ve sağ tıkın işini değiştir. Teker: yaklaş, en yakında gözünden bak</dd>
+        <dt>Tarla</dt><dd>Çantadan bir ekin tohumu seç, toprağa sağ tıkla: ekilir. Su seçip ekine sağ tıkla: sulanır, çabuk büyür. Olgunlaşınca sol tıkla biç</dd>
+        <dt>Merdiven, kapılar</dt><dd>Merdiven sana doğru inecek biçimde konur; üstünden basamak basamak yürünür. Çantada iki kapı var: Kilitli kapı ve Tahta kapı; ikisi de iki küp yüksekliğindedir. Kendi karakterinle kapıya bakıp <kbd>E</kbd> ya da sağ tıkla açıp kapatırsın; kapalıyken kimse, açıkken yalnızca sen geçersin, köylüler için hep duvardır. Sol tık kapıyı kırar. Duvarları kapalı evine köylüler giremez, içerideki eşyaları kullanmaz. Köy evlerinin kapısı süstür: açılmaz, sol tıkla kaldırılır. Çit kapısı tek küp boyundadır: kapalıyken üstünden de atlanmaz, hayvanlar geçemez; yanındaki çitin rengini alır. Oynarken bir çite bakıp <kbd>E</kbd>: o çit çit kapısı olur. Merdivenler yan yana gelince köşe olur</dd>
+        <dt>Çit (1.4)</dt><dd>Eşyalar’ın Bahçe başlığında: Çit, Beyaz çit, Koyu çit. Yan yana konan çitler köşede, T’de ve artıda birleşir: ortada bir direk, her yana kuşak. Çit kapısı Blok aracında ve çantada; oynarken bir çite <kbd>E</kbd> onu kapı yapar (<kbd>Ctrl</kbd>+<kbd>Z</kbd> geri alır)</dd>
+        <dt>Yangın (1.4)</dt><dd>Ahşap duvarları yanıp giden evin çatısı havada kalmaz: kiremit, sıva, cam yere bir zinciriyle bağlı değilse kısa bir çatırtıdan sonra çöker; camlar kırılır, kiremidin bir kısmı parçalanır. Kazdığın, söktüğün küpler çökertmez. Köyün yakınında yangın çıkınca köylüler kovayla sudan su taşıyıp alevlere serper; yanan tahta kömürleşip kalır</dd>
+        <dt>Yarım küp, pencere</dt><dd>Yarım küpü zemine koyunca alt yarıya, bir yüzün üst yarısına ya da bir küpün altına koyunca üst yarıya oturur. Aynı malzemeden iki yarım üst üste gelince tam küp olur. Yarım küpün üstüne yarım adımla çıkılır. Pencereye bakıp <kbd>E</kbd>: açılır, kapanır</dd>
+        <dt><kbd>M</kbd> <kbd>H</kbd></dt><dd>Oynarken: <kbd>M</kbd> sağ üstteki haritayı gizler, gösterir (baktığın yön yukarıdadır); <kbd>H</kbd> eve dön. Evin, en son yattığın yatağın yanıdır; yatak yoksa kapısını kapattığın evin içi</dd>
+        <dt><kbd>E</kbd> <kbd>F</kbd></dt><dd>Oynarken: <kbd>E</kbd> yanındakiyle konuş, hayvanı ve köpeğini sev, yünlü koyunu kırk, ineği sağ, ata bin ve in, yerdeki yumurtayı topla, karlı yerde kardan adam yap, otur, şezlonga uzan, yat (gece yatınca sabaha uyanırsın; yattığın yatak evin olur), kapıyı ve pencereyi aç, kapat, sandala bin, önündeki toprağı ek, olgun ekini biç (ne yapacağı altta yazar); <kbd>F</kbd> yakındaki suya olta at</dd>
+        <dt>Köpek, yumurta, yün</dt><dd>Oyna’ya ilk basışta bir köpek seni bulur. Evinin önünde (yuvasının çevresinde) dolaşır, gece orada uyur; yanına gelince koşup seni karşılar. <kbd>G</kbd>: peşinden gelsin (yanında oturur, sen yatınca uzanır, geride kalırsa yanında belirir); yine <kbd>G</kbd>: olduğu yerde kalsın, orası yuvası olur. Tavuklar gündüz yumurtlar: yanına gidip <kbd>E</kbd> ile topla, ambara yumurta girer; toplamazsan üç dakikada civciv çıkar. Yünlü koyunun yanında <kbd>E</kbd>: kırkarsın, yün ambara girer, koyunun yünü dört dakikada uzar. Kışın köylüler ambardaki yünden atkı örer</dd>
+        <dt>Kış eğlencesi</dt><dd>Kışın göl ve deniz kıyısı donar (kıyıdan beş küp içeri kadar); buzun üstünde kayarsın, sol tıkla buzu kırarsın. Karla kaplı yerde önündeki küpe bakıp <kbd>E</kbd>: kardan adam yaparsın (kış bitince erir). Çantadaki Kartopu’nu seçip sağ tıkla atarsın; köylüye değerse el sallar, çocuklar karşılık verir. Kışın köyün çocukları da kartopu oynar, kardan adam yapar</dd>
+        <dt>Senin evin</dt><dd>Yeni ada açınca adanın ortasına yakın dört odalı Büyük evin kurulur: oturma odası (şömine, kanepe, kitaplık), mutfak (tezgâh, kuzine: yanında <kbd>E</kbd> ile pişirirsin), yatak odası, banyo (küvet, lavabo, klozet). 1.4’te duvarları bir küp yükseldi, pencereleri iki küp boyunda, çatısında iki küçük pencere var; önündeki bahçe beyaz çitle ve çit kapısıyla çevrili. Kapısı Kilitli kapı, yalnızca sen açarsın; <kbd>H</kbd> seni yatak odasına götürür. Çevresinde köy: iki ev, pazar, ahır, ağıl (kapılı), değirmen (yer bulunursa). Büyük ev Yapı aracında da var</dd>
+        <dt>Mutfak</dt><dd>Eşyalar’daki Taş fırının (ya da kuzinenin) yanında <kbd>E</kbd>: ambardaki erzaktan ekmek, erzak ve sütten sütlaç, erzak, yumurta ve sütten pasta pişirirsin; pişen ambara girer. Köy ekmeği erzaktan önce yer (bir ekmek iki öğün). Köylüler de boş fırında ekmek pişirir. Ambarda pasta varken bir masanın yanında <kbd>E</kbd>: pasta masaya konur, köylüler şölene gelir, dilim dilim yer; köy on dakika tok kalır.</dd>
+        <dt>Pazar</dt><dd>Yapı aracındaki Pazar tezgâhının önünde gündüz <kbd>E</kbd>: yün, yumurta, süt, bal, ekmek, sütlaç ve pastayı akçeye satarsın; akçeyle yalnızca pazarda bulunan eşyaları alırsın (Gramofon, Kâğıt fener, Bayrak süsü, At heykeli, Arı kovanı). Alınan eşya çantada Eşyalar’ın “Pazardan” başlığında durur. Gramofonun yanında <kbd>E</kbd> plak çalar, köylüler dansa gelir. Kovanın yanında çiçek varsa arılar bal yapar; dolunca <kbd>E</kbd> ile alırsın.</dd>
+        <dt>İnek, at, kedi, ahır</dt><dd>Canlı araçlarında İnek (<kbd>İ</kbd>) ve At (<kbd>V</kbd>) var. Oynarken ineğin yanında <kbd>E</kbd>: sağarsın, süt ambara girer (üç dakikada yeniden dolar). Atın yanında <kbd>E</kbd>: binersin; W A S D ile sürersin, hızlı koşar, yüksek zıplar; <kbd>E</kbd> ile inersin. Atla suya girilmez. Bir evin olunca (yattığın yatak ya da kapısını kapattığın ev) oraya bir kedi yerleşir. Yapı aracındaki Ahır’a gece koyun, tavuk, inek ve at girip uyur</dd>
+        <dt>Mevsimler</dt><dd>Her mevsim iki gün (yirmi dakika) sürer; saatin yanında yazar. Saate tıklayınca açılan panelden mevsim seçilir ya da döngü durdurulur. Baharda kiraz çiçek açar, yazın ekin en hızlı büyür, sonbaharda yapraklar sararıp dökülür, kışın bulutlar kar yağdırır, kar erimez, ekin büyümez</dd>
+        <dt>Sandal</dt><dd>Köylüyle yanına gidip <kbd>E</kbd>: bin. <kbd>W</kbd> ileri, <kbd>S</kbd> geri, <kbd>A</kbd> <kbd>D</kbd> dümen. Kıyıya ya da iskeleye yanaşıp <kbd>E</kbd>: in. Sandaldan olta da atılır</dd>
+        <dt>Fırtına (1.5)</dt><dd>Yağmur aracını uzun basılı tutarsan bulut kararır, fırtınaya döner: sağanak, gök gürültüsü, şimşek. Yıldırım (<kbd>Ş</kbd>, Türkçe olmayan klavyede <kbd>W</kbd>) dokunduğun yere düşer. Yıldırım en yükseğe düşer: ağacı, otu, tahtayı tutuşturur, kumu cama çevirir; köylüler kovayla koşar. Eşyalar’daki Paratoner (Bahçe) dokuz küp çevresine düşen yıldırımı kendine çeker</dd>
+        <dt>Yaz ve plaj (1.5)</dt><dd>Yazın açık bir gündüz köylüler kumsala iner: boş bir şezlonga uzanır, denize girip yüzer ya da havlusunu serip güneşlenir. Çocuklar suyun kıyısında kumdan kale yapar; yağmur ya da denizden gelen bir dalga kaleyi yıkar. Kumdan kale Eşyalar’da da var</dd>
+        <dt>Mağara ve maden (1.5)</dt><dd>Adanın altında bir mağara var; ağzı bir yamaçta. İçerisi karanlık: oynarken çantadan Fener’i seç (elinde yanar; sağ tıkla bir fener koyarsın). Kazma’yı seçip cevhere üç kez vur: kömür, demir, altın ya da kristal ambara girer, pazarda satılır</dd>
+        <dt>Ördek, tavşan, kurbağa (1.5)</dt><dd>Ördek (<kbd>Ö</kbd>): suya bir ana ördek ve sıra olmuş yavruları; gölü olan adaya baharda kendiliğinden gelir. Tavşan (<kbd>S</kbd>): çayırda hoplar, tarladaki havucu kemirir, köpekten kaçar; havuç ekilen adaya kendiliğinden gelir. Yağmurda kıyıya kurbağalar çıkar</dd>
+        <dt>Büyük ada (1.6)</dt><dd>Yeni açtığın adalar daha geniş: fanus aynı, içindeki ada iki kat büyük. Köyde bir ev daha var, kumsalda iki yerde şemsiyeyle şezlong durur, tepelerde çoğu zaman iki göl olur. Eski dünyaların kendi boyunda kalır. İki boy arasında geçerken sayfa bir an yeniden açılır</dd>
+        <dt>Kıyı (1.6)</dt><dd>Martılar kumsalın, iskelenin üstünde döner, kıyıya konar, gece kumda uyur. Biri balık tuttuğunda (sen de) yakındaki martı balığa dalabilir. Yaz gecesi deniz kaplumbağası kumsala çıkıp yumurtlar; yuva aşağı yukarı bir gün sonra şafakta açılır, yavrular denize koşar, martılar üstlerinde döner</dd>
+        <dt>Sincap (1.6)</dt><dd>Ağaçların tepesinde yaşar, ağaçtan ağaca atlar, gövdeden başaşağı inip yerde koşturur. Güzün meşelerin altına palamut düşer: sincap toplayıp toprağa gömer; kışın bir kısmını bulup yer, unuttukları baharda meşe fidanı olur. Köpekten, kediden, imleçten kaçıp ağaca tırmanır</dd>
+        <dt>Postacı, bekçi (1.6)</dt><dd>Köyde bir postacı (mavi kasketli, çantalı) ve bir gece bekçisi (lacivert üniformalı) var. Köylüler birbirine mektup yazar: gönderilecek mektup varsa posta kutusunun kırmızı bayrağı kalkar, gelen mektup varsa kutudan zarf görünür; okuyanın başında kalp çıkar. Bekçi gündüz uyur, gece fenerle köyü dolaşıp düdük çalar; kırk küp içinde yangın görürse köyü uyandırır</dd>
+        <dt>Sıcak hava balonu (1.6)</dt><dd>Yeni adada bir tepede durur (Eşyalar’ın Bahçe başlığında da var). Oynarken yanına gidip <kbd>E</kbd>: bin. Boşluk ateşi yakar, balon yükselir; bırakınca yavaşça iner, <kbd>Shift</kbd> daha çabuk indirir. Rüzgâr seni sürükler, <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> ile biraz yön verirsin. Suya inilmez; karaya oturunca <kbd>E</kbd>: in</dd>
+        <dt><kbd>Esc</kbd></dt><dd>Hemen gizle</dd>
+      </dl>
+      <p class="not" id="surum" style="margin-top:12px"></p>
+    </div>
+  </section>
+
+  <div class="tost" id="bildiri" hidden></div>
+  <div class="balon" id="balon" hidden></div>
+  <div class="tutamak" id="tutamak" hidden title="Boyutlandır"></div>
+  <div class="gorunmez" id="duyuru" aria-live="polite"></div>
+</div>
+<div class="yertutucu" id="yertutucu" hidden>
+  <p class="yt-ad">Fanus</p>
+  <p>Fanus küçük pencerede açık.</p>
+  <button class="dugme" type="button" id="geriAl">Buraya geri al</button>
+</div>
+<button class="don" type="button" id="don" hidden aria-label="Fanusa dön" title="Fanusa dön"></button>
+
+<script>

@@ -1,0 +1,61 @@
+{
+  "name": "fanus",
+  "productName": "Fanus",
+  "version": "1.6.1",
+  "description": "Cam fanus içinde, masaüstünde duran üç boyutlu mini dünya",
+  "author": "Fanus",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --x64"
+  },
+  "build": {
+    "appId": "tr.fanus.masaustu",
+    "productName": "Fanus",
+    "files": [
+      "main.js",
+      "preload.js",
+      "app/**/*",
+      "build/tepsi.png",
+      "build/simge.png"
+    ],
+    "directories": {
+      "output": "cikti",
+      "buildResources": "build"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Fanus",
+      "artifactName": "Fanus-Kurulum-${version}.${ext}",
+      "language": "1055"
+    },
+    "electronLanguages": [
+      "tr",
+      "en-US"
+    ],
+    "compression": "maximum",
+    "copyright": "Fanus",
+    "publish": null
+  },
+  "devDependencies": {
+    "electron": "^33.4.11",
+    "electron-builder": "^25.1.8"
+  }
+}

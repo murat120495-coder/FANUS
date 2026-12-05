@@ -1,0 +1,4 @@
+node_modules/
+uygulama/cikti/
+*.exe
+test/eski/
